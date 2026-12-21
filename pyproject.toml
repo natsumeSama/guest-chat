@@ -1,0 +1,85 @@
+[project]
+name = "guest-chat"
+version = "0.1.0"
+description = "AI-powered guest communication and support automation for hospitality"
+readme = "README.md"
+authors = [
+    { name = "Yudas", email = "84617860+natsumeSama@users.noreply.github.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.168.4",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "uvicorn[standard]>=0.58.0",
+]
+
+
+[build-system]
+requires = ["uv_build>=0.12.19,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "mypy>=2.5.0",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.8",
+]
+# ----------------------------
+# Ruff — Linting & Formatting
+# ----------------------------
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+src = ["src"]
+
+[tool.ruff.lint]
+select = [
+    "E",    # Style errors
+    "W",    # Style warnings
+    "F",    # Pyflakes
+    "I",    # Import sorting
+    "B",    # Common programming mistakes
+    "UP",   # Modern Python syntax
+    "SIM",  # Code simplification
+    "C4",   # Comprehension improvements
+    "ASYNC" # Async best practices
+]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+
+
+# ----------------------------
+# Mypy — Static Type Checking
+# ----------------------------
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+warn_unreachable = true
+pretty = true
+files = ["src", "tests"]
+
+
+# ----------------------------
+# Pytest — Testing
+# ----------------------------
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+asyncio_default_test_loop_scope = "function"
+addopts = "-ra --strict-markers --strict-config"
+
+markers = [
+    "unit: isolated unit tests",
+    "integration: integration tests",
+    "e2e: end-to-end tests",
+    "security: security tests"
+]

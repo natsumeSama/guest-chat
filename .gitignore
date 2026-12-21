@@ -1,0 +1,43 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Development tools
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# IDE
+.idea/
+.vscode/
+
+# Local databases
+*.sqlite3
+*.db
+
+# Local AI models
+models/
+*.gguf
+*.safetensors
+
+# Runtime data
+logs/
+storage/
+data/private/
+
+# Operating system
+.DS_Store
+Thumbs.db
