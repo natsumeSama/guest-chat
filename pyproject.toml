@@ -8,9 +8,11 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "cachetools>=8.0.5",
     "fastapi>=0.168.4",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.4",
+    "structlog>=26.1.0",
     "uvicorn[standard]>=0.58.0",
 ]
 
@@ -26,6 +28,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "ruff>=0.17.8",
+    "types-cachetools>=7.0.0.20260713",
 ]
 # ----------------------------
 # Ruff — Linting & Formatting
@@ -63,7 +66,7 @@ python_version = "3.13"
 strict = true
 warn_unreachable = true
 pretty = true
-files = ["src", "tests"]
+files = ["src", "tests", "evals"]
 
 
 # ----------------------------
@@ -76,6 +79,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 asyncio_default_test_loop_scope = "function"
 addopts = "-ra --strict-markers --strict-config"
+pythonpath = ["."]
 
 markers = [
     "unit: isolated unit tests",
