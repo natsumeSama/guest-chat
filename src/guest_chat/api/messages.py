@@ -1,5 +1,6 @@
 from typing import Annotated, Literal
 
+import structlog
 from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel
 
@@ -7,8 +8,6 @@ from guest_chat.api.dependencies import get_message_ingestion_service
 from guest_chat.application.services.ingestion import MessageIngestionService
 from guest_chat.domain.enums import Channel
 from guest_chat.infrastructure.channels.web import WebMessagePayload
-
-import structlog
 
 logger = structlog.get_logger(__name__)
 

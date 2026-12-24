@@ -74,3 +74,37 @@ async def test_dataset_message_ingestion(
 
     assert data["status"] == "received"
     assert data["external_message_id"] == case.payload.message_id
+
+
+@pytest.mark.integration
+async def test_dataset_replay() -> None:
+    """Verify ingestion and deduplication across the entire dataset."""
+
+    app = create_app(
+        settings=Settings(
+            profile="test",
+            allow_cloud=False,
+        )
+    )
+
+    async with AsyncClient(
+        transport=ASGITransport(app=app),
+        base_url="http://test",
+    ) as client:
+        for case in CASES:
+            response = await client.post(
+                "/api/v1/messages",
+                json=case.payload.model_dump(mode="json"),
+            )
+
+            assert response.status_code == 200
+            assert response.json()["status"] == "received"
+
+        for case in CASES:
+            response = await client.post(
+                "/api/v1/messages",
+                json=case.payload.model_dump(mode="json"),
+            )
+
+            assert response.status_code == 200
+            assert response.json()["status"] == "duplicate"
