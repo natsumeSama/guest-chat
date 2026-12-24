@@ -2,8 +2,10 @@ from fastapi import FastAPI
 
 from guest_chat.api.health import router as health_router
 from guest_chat.api.messages import router as messages_router
+from guest_chat.api.middleware.request_context import RequestContextMiddleware
 from guest_chat.application.services.ingestion import MessageIngestionService
 from guest_chat.config import Settings
+from guest_chat.core.logging import configure_logging
 from guest_chat.infrastructure.channels.web import WebChannelAdapter
 from guest_chat.infrastructure.deduplication.memory import (
     InMemoryMessageDeduplicator,
@@ -13,6 +15,7 @@ from guest_chat.infrastructure.deduplication.memory import (
 def create_app(settings: Settings | None = None) -> FastAPI:
     """Create and configure the FastAPI application."""
 
+    configure_logging()
     if settings is None:
         settings = Settings()
 
@@ -23,6 +26,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
 
     app.state.settings = settings
+
+    app.add_middleware(RequestContextMiddleware)
 
     app.state.ingestion_service = MessageIngestionService(
         channel=WebChannelAdapter(),

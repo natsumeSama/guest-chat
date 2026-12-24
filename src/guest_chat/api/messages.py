@@ -8,6 +8,10 @@ from guest_chat.application.services.ingestion import MessageIngestionService
 from guest_chat.domain.enums import Channel
 from guest_chat.infrastructure.channels.web import WebMessagePayload
 
+import structlog
+
+logger = structlog.get_logger(__name__)
+
 router = APIRouter(
     prefix="/messages",
     tags=["Messages"],
@@ -41,8 +45,16 @@ async def receive_message(
 
     result = service.ingest(payload.model_dump())
 
-    return MessageAcknowledgement(
+    acknowledgement = MessageAcknowledgement(
         external_message_id=result.message.external_message_id,
         channel=result.message.channel,
         status="duplicate" if result.is_duplicate else "received",
     )
+
+    logger.info(
+        "message.ingested",
+        channel=acknowledgement.channel.value,
+        status=acknowledgement.status,
+    )
+
+    return acknowledgement
