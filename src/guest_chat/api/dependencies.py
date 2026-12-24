@@ -1,10 +1,16 @@
+from typing import cast
+
+from fastapi import Request
+
 from guest_chat.application.services.ingestion import MessageIngestionService
-from guest_chat.infrastructure.channels.web import WebChannelAdapter
 
 
-def get_message_ingestion_service() -> MessageIngestionService:
-    """Build the ingestion service for the simulated web channel."""
+def get_message_ingestion_service(
+    request: Request,
+) -> MessageIngestionService:
+    """Retrieve the application-scoped ingestion service."""
 
-    return MessageIngestionService(
-        channel=WebChannelAdapter(),
+    return cast(
+        MessageIngestionService,
+        request.app.state.ingestion_service,
     )

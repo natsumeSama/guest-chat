@@ -15,11 +15,11 @@ router = APIRouter(
 
 
 class MessageAcknowledgement(BaseModel):
-    """Acknowledgement of a normalized incoming message."""
+    """Acknowledgement of an incoming message."""
 
     external_message_id: str
     channel: Channel
-    status: Literal["received"] = "received"
+    status: Literal["received", "duplicate"]
 
 
 IngestionService = Annotated[
@@ -37,11 +37,12 @@ async def receive_message(
     payload: WebMessagePayload,
     service: IngestionService,
 ) -> MessageAcknowledgement:
-    """Receive and normalize a simulated guest message."""
+    """Receive, normalize and deduplicate guest messages."""
 
-    message = service.ingest(payload.model_dump())
+    result = service.ingest(payload.model_dump())
 
     return MessageAcknowledgement(
-        external_message_id=message.external_message_id,
-        channel=message.channel,
+        external_message_id=result.message.external_message_id,
+        channel=result.message.channel,
+        status="duplicate" if result.is_duplicate else "received",
     )

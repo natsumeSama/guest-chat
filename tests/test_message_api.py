@@ -98,3 +98,45 @@ async def test_reject_missing_fields(client: AsyncClient) -> None:
     )
 
     assert response.status_code == 422
+
+
+async def test_duplicate_message(
+    client: AsyncClient,
+    valid_payload: dict[str, object],
+) -> None:
+    first = await client.post("/api/v1/messages", json=valid_payload)
+    second = await client.post("/api/v1/messages", json=valid_payload)
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+
+    assert first.json()["status"] == "received"
+    assert second.json()["status"] == "duplicate"
+
+
+async def test_different_messages_accepted(
+    client: AsyncClient,
+    valid_payload: dict[str, object],
+) -> None:
+    first = await client.post("/api/v1/messages", json=valid_payload)
+
+    valid_payload["message_id"] = "msg_002"
+
+    second = await client.post("/api/v1/messages", json=valid_payload)
+
+    assert first.json()["status"] == "received"
+    assert second.json()["status"] == "received"
+
+
+async def test_duplicate_different_conversation(
+    client: AsyncClient,
+    valid_payload: dict[str, object],
+) -> None:
+    first = await client.post("/api/v1/messages", json=valid_payload)
+
+    valid_payload["conversation_id"] = "conv_002"
+
+    second = await client.post("/api/v1/messages", json=valid_payload)
+
+    assert first.json()["status"] == "received"
+    assert second.json()["status"] == "received"
